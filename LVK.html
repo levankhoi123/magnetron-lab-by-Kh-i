@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thực hành nối dây Magnetron - Lê Văn Khởi Cybersecurity</title>
+  <meta name="author" content="Lê Văn Khởi Cybersecurity" />
+  <meta name="copyright" content="Bản quyền thuộc về Khởi" />
+  <style>
+    :root {
+      --bg-page: #edf1f7;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #1e3a8a;
+      --primary-hover: #172e6e;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #dc2626;
+      --rose-bg: #fef2f2;
+      --indigo: #4338ca;
+      --radius: 12px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px -10px rgba(15, 23, 42, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* HEADER */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.28);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .copyright-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    .seg-btn.active-exam {
+      background: var(--amber-bg);
+      color: #b45309;
+      box-shadow: 0 1px 4px rgba(217, 119, 6, 0.18);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-amber {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #fff;
+    }
+    .btn-amber:hover { background: #d97706; }
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: #047857;
+      color: #fff;
+    }
+    .btn-emerald:hover { background: #047857; }
+    .btn-danger {
+      color: var(--rose);
+      border-color: #fecaca;
+      background: #fff;
+    }
+    .btn-danger:hover { background: var(--rose-bg); }
+
+    .color-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch.active {
+      outline: 2.5px solid var(--ink);
+      outline-offset: 2px;
+      transform: scale(1.12);
+    }
+    .wire-count {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .exam-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .exam-badge.show { display: inline-flex; }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* MAIN LAYOUT */
+    .main-grid {
+      flex: 1;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* BANNER */
+    .status-banner {
+      border-radius: var(--radius);
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      box-shadow: var(--shadow-sm);
+    }
+    .status-banner.ok { background: var(--emerald-bg); border-color: #6ee7b7; color: #065f46; }
+    .status-banner.warn { background: var(--amber-bg); border-color: #fcd34d; color: #92400e; }
+    .status-banner.error { background: var(--rose-bg); border-color: #fca5a5; color: #991b1b; }
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* PANEL AS-402B */
+    .panel-frame {
+      background: var(--primary);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .panel-viewport {
+      width: 100%;
+      aspect-ratio: 1000 / 620;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #eef1f4;
+      position: relative;
+    }
+    #panelSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+      touch-action: none;
+    }
+    .terminal-group { cursor: pointer; }
+    .term-halo {
+      transform-origin: center;
+      transform-box: fill-box;
+      transition: opacity 0.15s ease, transform 0.18s ease;
+    }
+    .terminal-group:hover .term-halo {
+      opacity: 0.9;
+      transform: scale(1.26);
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.52); opacity: 0.3; }
+    }
+    .hint-pulse {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pulseRing 1.1s ease-in-out infinite;
+    }
+    .wire-hit { cursor: pointer; }
+    .wire-group:hover .wire-core {
+      stroke-width: 6.5px !important;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.95));
+    }
+    .knob-group { cursor: grab; user-select: none; }
+    .knob-group:active { cursor: grabbing; }
+    .switch-btn, .fuse-btn { cursor: pointer; }
+    .fuse-btn:hover { filter: brightness(1.12); }
+    .spark {
+      animation: sparkPop 0.55s ease-out forwards;
+    }
+    @keyframes sparkPop {
+      0% { transform: scale(0.3); opacity: 1; }
+      70% { transform: scale(1.4); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    /* CARDS 3 MACH */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .cards-3 { grid-template-columns: 1fr; }
+    }
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .m-card.ok { background: #f0fdf4; border-color: #86efac; }
+    .m-card.err { background: #fef2f2; border-color: #fca5a5; }
+    .m-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+    }
+    .badge.ok { background: #d1fae5; color: #065f46; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
+    .m-card p { margin: 0; color: var(--ink-soft); font-size: 11.5px; line-height: 1.4; }
+
+    /* SIDEBAR TABS */
+    .side-box {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 6px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.7); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+    .tab-pane {
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .hidden { display: none !important; }
+
+    .schematic-box {
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .schematic-branch { cursor: pointer; transition: stroke 0.2s ease; }
+    .schematic-branch:hover { stroke-width: 4.2 !important; }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .legend-bar {
+      display: inline-block;
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-tile {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .stat-lbl { font-size: 10.5px; color: var(--ink-soft); font-weight: 600; }
+    .stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    .sliders-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .slider-row input[type="range"] { flex: 1; }
+
+    .orbit-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      position: relative;
+    }
+    .orbit-overlay {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+
+    .table-wrap {
+      max-height: 155px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 5px 7px; border-bottom: 1px solid var(--border-soft); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { background: var(--surface-soft); color: var(--ink-muted); position: sticky; top: 0; }
+
+    .calc-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .calc-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+    .calc-input {
+      width: 100%;
+      margin-top: 3px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #a5b4fc;
+      background: #fff;
+      font-weight: 700;
+    }
+    .calc-out {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.5;
+      color: #1e1b4b;
+    }
+
+    /* TOOLTIP */
+    #floatTooltip {
+      position: fixed;
+      z-index: 60;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      font-size: 11.5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      max-width: 260px;
+      transition: opacity 0.1s ease;
+    }
+
+    /* FOOTER */
+    .app-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border-soft);
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-logo">e/m</div>
+          <div>
+            <h1>Thực hành nối dây Magnetron - Lê Văn Khởi Cybersecurity</h1>
+            <p class="brand-sub">
+              <span>Thiết bị <strong>AS-402B / BKE-100PS</strong> &bull; Đối chiếu <strong>Hình 6.3</strong></span>
+              <span class="copyright-badge">© Lê Văn Khởi Cybersecurity</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <div class="seg-group" role="group" aria-label="Chế độ nối dây">
+            <button id="modeBtn8" class="seg-btn active" title="Dùng các giắc trên mặt máy thực tế AS-402B">Thực tế (8 dây — AS-402B)</button>
+            <button id="modeBtn10" class="seg-btn" title="Hiện thêm giắc rời A, A2(+), A2(-) đúng sơ đồ Hình 6.3">Sơ đồ chuẩn (10 dây — Hình 6.3)</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="Chế độ học">
+            <button id="learnPractice" class="seg-btn active">Luyện tập</button>
+            <button id="learnExam" class="seg-btn">Thi bấm giờ</button>
+          </div>
+
+          <div id="examBadge" class="exam-badge mono">
+            <span class="dot-pulse"></span>
+            <span id="examTime">00:00</span>
+            <span>|</span>
+            <span id="examScore">100đ</span>
+          </div>
+
+          <button id="soundBtn" class="btn" title="Bật/tắt âm thanh">
+            <span id="soundIcon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="btn-group">
+          <button id="checkBtn" class="btn btn-primary">✓ Kiểm tra mạch</button>
+          <button id="hintBtn" class="btn btn-amber">💡 Gợi ý bước tiếp theo</button>
+          <button id="sampleBtn" class="btn btn-emerald">⚡ Nối mẫu</button>
+          <button id="undoBtn" class="btn">↩ Hoàn tác</button>
+          <button id="replaceAllFuseBtn" class="btn">🔧 Thay cầu chì</button>
+          <button id="clearBtn" class="btn btn-danger">✕ Xóa dây</button>
+          <button id="opacityBtn" class="btn">👁 Độ mờ dây: <span id="opacityLbl">100%</span></button>
+        </div>
+
+        <div class="color-picker">
+          <span>Màu dây:</span>
+          <button data-color="#dc2626" class="swatch active" style="background:#dc2626" title="Đỏ"></button>
+          <button data-color="#2563eb" class="swatch" style="background:#2563eb" title="Xanh dương"></button>
+          <button data-color="#1e293b" class="swatch" style="background:#1e293b" title="Đen"></button>
+          <button data-color="#d97706" class="swatch" style="background:#d97706" title="Vàng"></button>
+          <span class="wire-count mono">Đã nối: <b id="wireCount">0</b></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-grid">
+    <!-- LEFT: PANEL AS-402B -->
+    <section class="left-col">
+      <div id="statusBanner" class="status-banner">
+        <span id="statusIcon">ℹ️</span>
+        <div id="statusText">
+          Nhấp (hoặc kéo) từ giắc này sang giắc khác để cắm dây. Nhấn <span class="kbd">Esc</span> để hủy chọn. Nhấp hoặc chuột phải lên thân dây để tháo.
+        </div>
+      </div>
+
+      <div class="panel-frame">
+        <div class="panel-viewport">
+          <svg id="panelSvg" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="metalBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f6f7f9" />
+                <stop offset="55%" stop-color="#eef0f3" />
+                <stop offset="100%" stop-color="#e3e7ed" />
+              </linearGradient>
+              <linearGradient id="copperGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7c3e27" />
+                <stop offset="22%" stop-color="#b86b4a" />
+                <stop offset="48%" stop-color="#d48966" />
+                <stop offset="76%" stop-color="#9e5336" />
+                <stop offset="100%" stop-color="#693320" />
+              </linearGradient>
+              <linearGradient id="blueCoreGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#133d73" />
+                <stop offset="38%" stop-color="#2573cc" />
+                <stop offset="100%" stop-color="#0e2c54" />
+              </linearGradient>
+              <linearGradient id="micaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.68)" />
+                <stop offset="100%" stop-color="rgba(203,213,225,0.3)" />
+              </linearGradient>
+              <radialGradient id="filamentGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff7ed" stop-opacity="0.98" />
+                <stop offset="38%" stop-color="#fb923c" stop-opacity="0.88" />
+                <stop offset="78%" stop-color="#ea580c" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="ledOn" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fecaca" />
+                <stop offset="45%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#991b1b" />
+              </radialGradient>
+              <radialGradient id="knobGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="55%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#94a3b8" />
+              </radialGradient>
+              <filter id="meterShadow" x="-10%" y="-10%" width="120%" height="125%">
+                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+              <filter id="coilShadow" x="-20%" y="-10%" width="140%" height="130%">
+                <feDropShadow dx="2" dy="10" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.24" />
+              </filter>
+            </defs>
+
+            <!-- Mặt máy -->
+            <rect x="0" y="0" width="1000" height="620" rx="8" fill="url(#metalBg)" stroke="#94a3b8" stroke-width="2" />
+            <!-- 4 ốc góc -->
+            <g fill="#cbd5e1" stroke="#64748b" stroke-width="1">
+              <circle cx="18" cy="18" r="5" /><line x1="15" y1="15" x2="21" y2="21" stroke="#475569" stroke-width="1.2" />
+              <circle cx="982" cy="18" r="5" /><line x1="979" y1="21" x2="985" y2="15" stroke="#475569" stroke-width="1.2" />
+              <circle cx="18" cy="602" r="5" /><line x1="15" y1="602" x2="21" y2="602" stroke="#475569" stroke-width="1.2" />
+              <circle cx="982" cy="602" r="5" /><line x1="979" y1="599" x2="985" y2="605" stroke="#475569" stroke-width="1.2" />
+            </g>
+
+            <!-- Nhãn góc trên trái -->
+            <g transform="translate(36, 28)">
+              <text x="0" y="14" font-size="13" font-weight="800" fill="#1e3a8a">AS-402B</text>
+              <text x="148" y="12" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">BỘ THÍ NGHIỆM VẬT LÝ BKE-100PS</text>
+              <text x="128" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">XÁC ĐỊNH ĐIỆN TÍCH RIÊNG (e/m) CỦA ELECTRON</text>
+              <text x="128" y="51" text-anchor="middle" font-size="10.8" font-weight="700" fill="#334155">THEO PHƯƠNG PHÁP MAGNETRON</text>
+              <line x1="0" y1="60" x2="262" y2="60" stroke="#cbd5e1" stroke-width="1.2" />
+            </g>
+
+            <!-- Bản quyền tinh tế góc trên phải -->
+            <text x="970" y="24" text-anchor="end" font-size="9.5" font-weight="700" fill="#64748b">© 2026 Khởi — Lê Văn Khởi Cybersecurity</text>
+
+            <!-- Đường mạch in nội bộ -->
+            <g fill="none" stroke="#1e293b" stroke-width="2" stroke-linejoin="round">
+              <polyline id="traceA_internal" points="500,210 500,72 692,72 692,134 745,134" />
+              <polyline points="452,334 452,295 492,295 492,268" />
+              <polyline points="548,334 548,295 508,295 508,268" />
+              <polyline points="622,272 560,272 532,264" />
+              <polyline points="622,332 572,332 518,274" />
+            </g>
+            <!-- Ghi chú A2 nội bộ ở chế độ 8 dây -->
+            <text id="noteInternalA" x="592" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">A₂ nối sẵn nội bộ về Anode A</text>
+            <!-- Chế độ 10 dây: hiện chữ tự nối A -> A2(-) -->
+            <g id="openAMarkers" class="hidden">
+              <line x1="546" y1="64" x2="562" y2="80" stroke="#dc2626" stroke-width="2.2" />
+              <line x1="562" y1="64" x2="546" y2="80" stroke="#dc2626" stroke-width="2.2" />
+              <text x="580" y="57" text-anchor="middle" font-size="9.5" font-weight="800" fill="#dc2626">Tự nối A → A₂(−)</text>
+            </g>
+
+            <!-- Đèn Magnetron đồng tâm dưới cuộn dây -->
+            <g transform="translate(500, 265)">
+              <circle id="filamentGlowCircle" cx="0" cy="0" r="30" fill="url(#filamentGlow)" opacity="0" />
+              <circle cx="0" cy="0" r="54" fill="#f8fafc" fill-opacity="0.72" stroke="#334155" stroke-width="2" />
+              <circle cx="0" cy="0" r="37" fill="none" stroke="#334155" stroke-width="1.6" stroke-dasharray="4 3" />
+              <circle cx="0" cy="0" r="21" fill="none" stroke="#1e293b" stroke-width="1.8" />
+              <path id="filamentPath" d="M-9,18 L-6,-4 L0,6 L6,-4 L9,18" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" />
+              <text x="-62" y="-34" font-size="11" font-weight="800" fill="#334155">M</text>
+              <text x="-48" y="-45" font-size="10" font-weight="800" fill="#0f172a">A</text>
+              <text x="-31" y="-26" font-size="9.5" font-weight="800" fill="#dc2626">G</text>
+              <text x="-15" y="-12" font-size="9.5" font-weight="800" fill="#0f172a">K</text>
+            </g>
+
+            <!-- Cuộn dây Solenoid D -->
+            <g id="solenoidGroup" filter="url(#coilShadow)">
+              <ellipse cx="500" cy="242" rx="76" ry="30" fill="url(#micaGrad)" stroke="#64748b" stroke-width="1.2" />
+              <path d="M446,120 L446,232 A54,22 0 0,0 554,232 L554,120 Z" fill="url(#copperGrad)" stroke="#5b2c1a" stroke-width="1" />
+              <g stroke="#5b2c1a" stroke-opacity="0.32" stroke-width="1.1" fill="none">
+                <path d="M446,136 A54,22 0 0,0 554,136" />
+                <path d="M446,148 A54,22 0 0,0 554,148" />
+                <path d="M446,160 A54,22 0 0,0 554,160" />
+                <path d="M446,172 A54,22 0 0,0 554,172" />
+                <path d="M446,184 A54,22 0 0,0 554,184" />
+                <path d="M446,196 A54,22 0 0,0 554,196" />
+                <path d="M446,208 A54,22 0 0,0 554,208" />
+                <path d="M446,220 A54,22 0 0,0 554,220" />
+              </g>
+              <ellipse cx="500" cy="118" rx="72" ry="30" fill="url(#micaGrad)" stroke="#475569" stroke-width="1.4" />
+              <ellipse cx="500" cy="118" rx="54" ry="22" fill="url(#copperGrad)" stroke="#693320" stroke-width="1" />
+              <ellipse cx="500" cy="118" rx="28" ry="12" fill="url(#blueCoreGrad)" stroke="#0f294a" stroke-width="1.2" />
+              <ellipse cx="500" cy="121" rx="22" ry="9" fill="#0b2545" opacity="0.65" />
+              <text x="415" y="185" font-size="13" font-weight="800" fill="#7c3e27">D</text>
+            </g>
+
+            <!-- AMPE KẾ A1 -->
+            <g transform="translate(86, 200)" filter="url(#meterShadow)">
+              <rect x="0" y="0" width="166" height="148" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8" />
+              <rect x="10" y="10" width="146" height="106" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
+              <g id="scaleA1" transform="translate(83, 108)"></g>
+              <text x="83" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">A</text>
+              <g id="needleA1" transform="translate(83, 108) rotate(-48)">
+                <line x1="0" y1="8" x2="0" y2="-80" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="0" cy="0" r="5" fill="#1e293b" />
+              </g>
+              <path d="M55,116 Q83,96 111,116 Z" fill="#94a3b8" stroke="#64748b" stroke-width="1" />
+              <circle cx="83" cy="131" r="6" fill="#475569" />
+              <g id="rangeSwitchA1" class="switch-btn" transform="translate(83, 166)">
+                <text x="-52" y="4" font-size="11" font-weight="700" fill="#1e293b">2.5A</text>
+                <rect x="-18" y="-9" width="36" height="18" rx="9" fill="#334155" />
+                <circle id="rangeKnobA1" cx="-9" cy="0" r="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2" />
+                <text x="24" y="4" font-size="11" font-weight="700" fill="#1e293b">5A</text>
+              </g>
+              <text x="234" y="76" font-size="14" font-weight="800" fill="#1e293b">A₁</text>
+              <text id="readoutA1" x="83" y="109" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a" class="mono">0.00 A</text>
+            </g>
+
+            <!-- MILIAMPE KẾ A2 (MÀU ĐEN) -->
+            <g transform="translate(745, 72)" filter="url(#meterShadow)">
+              <rect x="0" y="0" width="168" height="122" rx="7" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+              <rect x="10" y="10" width="148" height="84" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+              <g id="scaleA2" transform="translate(84, 88)"></g>
+              <text x="84" y="64" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">mA</text>
+              <g id="needleA2" transform="translate(84, 88) rotate(-46)">
+                <line x1="0" y1="6" x2="0" y2="-66" stroke="#dc2626" stroke-width="2" stroke-linecap="round" />
+                <circle cx="0" cy="0" r="4.5" fill="#0f172a" />
+              </g>
+              <path d="M58,94 Q84,78 110,94 Z" fill="#334155" />
+              <text id="readoutA2" x="84" y="89" text-anchor="middle" font-size="9" font-weight="700" fill="#f8fafc" class="mono">0.00 mA</text>
+              <g id="rangeSwitchA2" class="switch-btn" transform="translate(84, 140)">
+                <text x="-56" y="4" font-size="11" font-weight="700" fill="#1e293b">1mA</text>
+                <rect x="-18" y="-9" width="36" height="18" rx="9" fill="#334155" />
+                <circle id="rangeKnobA2" cx="-9" cy="0" r="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2" />
+                <text x="24" y="4" font-size="11" font-weight="700" fill="#1e293b">5mA</text>
+              </g>
+            </g>
+
+            <!-- VÔN KẾ V (MÀU XÁM) -->
+            <g transform="translate(745, 232)" filter="url(#meterShadow)">
+              <rect x="0" y="0" width="168" height="148" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8" />
+              <rect x="10" y="10" width="148" height="106" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
+              <g id="scaleV" transform="translate(84, 108)"></g>
+              <text x="84" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">V</text>
+              <g id="needleV" transform="translate(84, 108) rotate(-48)">
+                <line x1="0" y1="8" x2="0" y2="-80" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="0" cy="0" r="5" fill="#1e293b" />
+              </g>
+              <path d="M56,116 Q84,96 112,116 Z" fill="#94a3b8" stroke="#64748b" stroke-width="1" />
+              <circle cx="84" cy="131" r="6" fill="#475569" />
+              <text id="readoutV" x="84" y="109" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a" class="mono">0.00 V</text>
+            </g>
+
+            <text x="720" y="306" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">V</text>
+            <text x="720" y="276" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">+</text>
+            <text x="720" y="336" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">−</text>
+
+            <!-- HỘP NGUỒN U1 -->
+            <g transform="translate(46, 434)">
+              <rect x="0" y="0" width="290" height="156" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6" />
+              <text x="166" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">NGUỒN MỘT CHIỀU U₁</text>
+              <text x="166" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">0–6V / 5A</text>
+              <g id="fuseU1" class="fuse-btn" transform="translate(44, 42)">
+                <circle cx="0" cy="0" r="16" fill="#334155" stroke="#0f172a" stroke-width="2" />
+                <circle cx="0" cy="0" r="11" fill="#1e293b" />
+                <text x="0" y="3" text-anchor="middle" font-size="7" font-weight="700" fill="#e2e8f0">FUSE</text>
+                <text x="0" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">F-5A</text>
+                <text id="fuseWarnU1" x="0" y="-20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#dc2626" class="hidden">ĐỨT!</text>
+              </g>
+              <g id="switchK1" class="switch-btn" transform="translate(44, 118)">
+                <circle id="ledK1" cx="0" cy="-26" r="5.5" fill="#7f1d1d" stroke="#450a0a" stroke-width="1" />
+                <rect x="-12" y="-12" width="24" height="24" rx="5" fill="#64748b" stroke="#334155" stroke-width="1.2" />
+                <circle id="toggleK1" cx="0" cy="0" r="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+                <text x="0" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">K₁</text>
+              </g>
+              <g id="knobU1" class="knob-group" transform="translate(148, 72)">
+                <circle cx="0" cy="0" r="34" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 6" />
+                <text x="0" y="-39" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">5</text>
+                <text x="-38" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">0</text>
+                <text x="38" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">10</text>
+                <circle cx="0" cy="0" r="24" fill="url(#knobGrad)" stroke="#475569" stroke-width="1.6" />
+                <g id="knobPtrU1" transform="rotate(-135)">
+                  <line x1="0" y1="-4" x2="0" y2="-21" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                </g>
+                <rect x="-24" y="27" width="48" height="16" rx="4" fill="#1e293b" />
+                <text id="valU1" x="0" y="38.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#38bdf8" class="mono">0.0V</text>
+              </g>
+              <text x="210" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">−</text>
+              <text x="256" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">+</text>
+            </g>
+
+            <!-- HỘP NGUỒN U2 -->
+            <g transform="translate(355, 434)">
+              <rect x="0" y="0" width="290" height="156" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6" />
+              <text x="145" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">NGUỒN MỘT CHIỀU U₂</text>
+              <text x="145" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">0–6V / 1A</text>
+              <text x="38" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">−</text>
+              <text x="84" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">+</text>
+              <g id="knobU2" class="knob-group" transform="translate(148, 72)">
+                <circle cx="0" cy="0" r="34" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 6" />
+                <text x="0" y="-39" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">5</text>
+                <text x="-38" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">0</text>
+                <text x="38" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">10</text>
+                <circle cx="0" cy="0" r="24" fill="url(#knobGrad)" stroke="#475569" stroke-width="1.6" />
+                <g id="knobPtrU2" transform="rotate(-135)">
+                  <line x1="0" y1="-4" x2="0" y2="-21" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                </g>
+                <rect x="-24" y="27" width="48" height="16" rx="4" fill="#1e293b" />
+                <text id="valU2" x="0" y="38.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fb923c" class="mono">0.0V</text>
+              </g>
+              <g id="fuseU2" class="fuse-btn" transform="translate(246, 42)">
+                <circle cx="0" cy="0" r="16" fill="#334155" stroke="#0f172a" stroke-width="2" />
+                <circle cx="0" cy="0" r="11" fill="#1e293b" />
+                <text x="0" y="3" text-anchor="middle" font-size="7" font-weight="700" fill="#e2e8f0">FUSE</text>
+                <text x="0" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">F-1A</text>
+                <text id="fuseWarnU2" x="0" y="-20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#dc2626" class="hidden">ĐỨT!</text>
+              </g>
+              <g id="switchK2" class="switch-btn" transform="translate(246, 118)">
+                <circle id="ledK2" cx="0" cy="-26" r="5.5" fill="#7f1d1d" stroke="#450a0a" stroke-width="1" />
+                <rect x="-12" y="-12" width="24" height="24" rx="5" fill="#64748b" stroke="#334155" stroke-width="1.2" />
+                <circle id="toggleK2" cx="0" cy="0" r="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+                <text x="0" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">K₂</text>
+              </g>
+            </g>
+
+            <!-- HỘP NGUỒN U3 -->
+            <g transform="translate(664, 434)">
+              <rect x="0" y="0" width="290" height="156" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6" />
+              <text x="145" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">NGUỒN MỘT CHIỀU U₃</text>
+              <text x="145" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">0–12V / 0.1A</text>
+              <text x="38" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">−</text>
+              <text x="84" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">+</text>
+              <g id="knobU3" class="knob-group" transform="translate(148, 72)">
+                <circle cx="0" cy="0" r="34" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 6" />
+                <text x="0" y="-39" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">5</text>
+                <text x="-38" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">0</text>
+                <text x="38" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">10</text>
+                <circle cx="0" cy="0" r="24" fill="url(#knobGrad)" stroke="#475569" stroke-width="1.6" />
+                <g id="knobPtrU3" transform="rotate(-135)">
+                  <line x1="0" y1="-4" x2="0" y2="-21" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                </g>
+                <rect x="-24" y="27" width="48" height="16" rx="4" fill="#1e293b" />
+                <text id="valU3" x="0" y="38.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4ade80" class="mono">0.0V</text>
+              </g>
+              <g id="fuseU3" class="fuse-btn" transform="translate(246, 42)">
+                <circle cx="0" cy="0" r="16" fill="#334155" stroke="#0f172a" stroke-width="2" />
+                <circle cx="0" cy="0" r="11" fill="#1e293b" />
+                <text x="0" y="3" text-anchor="middle" font-size="7" font-weight="700" fill="#e2e8f0">FUSE</text>
+                <text x="0" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">F-0.5A</text>
+                <text id="fuseWarnU3" x="0" y="-20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#dc2626" class="hidden">ĐỨT!</text>
+              </g>
+              <g id="switchK3" class="switch-btn" transform="translate(246, 118)">
+                <circle id="ledK3" cx="0" cy="-26" r="5.5" fill="#7f1d1d" stroke="#450a0a" stroke-width="1" />
+                <rect x="-12" y="-12" width="24" height="24" rx="5" fill="#64748b" stroke="#334155" stroke-width="1.2" />
+                <circle id="toggleK3" cx="0" cy="0" r="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+                <text x="0" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">K₃</text>
+              </g>
+            </g>
+
+            <!-- Các layer động -->
+            <g id="terminalsLayer"></g>
+            <g id="wiresLayer"></g>
+            <g id="previewWireLayer" pointer-events="none"></g>
+            <g id="sparkLayer" pointer-events="none"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3 thẻ kiểm tra -->
+      <div class="cards-3">
+        <div id="cardM1" class="m-card">
+          <div class="m-card-head">
+            <span>Mạch 1: Từ trường</span>
+            <span id="badgeM1" class="badge">Chưa kiểm tra</span>
+          </div>
+          <p id="descM1">U₁(+) → D₁, D₂ → A₁(+), A₁(−) → U₁(−)</p>
+        </div>
+        <div id="cardM2" class="m-card">
+          <div class="m-card-head">
+            <span>Mạch 2: Sợi đốt</span>
+            <span id="badgeM2" class="badge">Chưa kiểm tra</span>
+          </div>
+          <p id="descM2">U₂(+) → F₁/F₂ → U₂(−)</p>
+        </div>
+        <div id="cardM3" class="m-card">
+          <div class="m-card-head">
+            <span>Mạch 3: Gia tốc &amp; I<sub>A</sub></span>
+            <span id="badgeM3" class="badge">Chưa kiểm tra</span>
+          </div>
+          <p id="descM3">U₃(+) → G, A₂, V(+) | U₃(−) → K, V(−)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 3 TABS -->
+    <aside class="right-col">
+      <div class="side-box">
+        <div class="tab-bar">
+          <button data-tab="schematic" class="tab-btn active">Sơ đồ Hình 6.3</button>
+          <button data-tab="orbit" class="tab-btn">Quỹ đạo e⁻</button>
+          <button data-tab="measure" class="tab-btn">Đo &amp; Tính e/m</button>
+        </div>
+
+        <!-- TAB 1: SƠ ĐỒ HÌNH 6.3 -->
+        <div id="tab-schematic" class="tab-pane">
+          <div class="schematic-box">
+            <svg viewBox="0 0 420 265" style="width:100%;height:auto;display:block;">
+              <text x="12" y="138" font-size="13" font-weight="800" fill="#1e293b">U₁</text>
+              <text x="26" y="114" font-size="12" font-weight="800" fill="#dc2626">+</text>
+              <text x="26" y="164" font-size="13" font-weight="800" fill="#0f172a">−</text>
+              <circle cx="32" cy="124" r="3.5" fill="#1e293b" />
+              <circle cx="32" cy="148" r="3.5" fill="#1e293b" />
+
+              <polyline id="sch-b1" data-terms="U1_POS,D1" class="schematic-branch" points="32,124 32,86 116,86 146,112" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round" />
+              <polyline id="sch-b2" data-terms="U1_NEG,A1_NEG" class="schematic-branch" points="32,148 32,190 70,190" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round" />
+              <polyline id="sch-b3" data-terms="A1_POS,D2" class="schematic-branch" points="104,190 128,190 146,162" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round" />
+
+              <circle cx="87" cy="190" r="16" fill="#fff" stroke="#1e293b" stroke-width="2" />
+              <text x="87" y="195" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">A₁</text>
+              <text x="64" y="182" font-size="11" font-weight="800" fill="#0f172a">−</text>
+              <text x="106" y="182" font-size="11" font-weight="800" fill="#dc2626">+</text>
+
+              <g transform="translate(205, 136)">
+                <circle cx="0" cy="0" r="64" fill="none" stroke="#1e293b" stroke-width="6" />
+                <circle cx="0" cy="0" r="52" fill="none" stroke="#64748b" stroke-width="2" />
+                <circle cx="0" cy="0" r="42" fill="none" stroke="#1e293b" stroke-width="2" />
+                <circle cx="0" cy="0" r="28" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 2.5" />
+                <circle cx="0" cy="0" r="15" fill="none" stroke="#1e293b" stroke-width="1.8" />
+                <path d="M-7,12 L-5,-2 L0,5 L5,-2 L7,12" fill="none" stroke="#dc2626" stroke-width="1.8" />
+                <line x1="0" y1="-42" x2="0" y2="-96" stroke="#1e293b" stroke-width="2" />
+                <circle cx="0" cy="-96" r="3.5" fill="#1e293b" />
+                <text x="-14" y="-92" font-size="12" font-weight="800" fill="#0f172a">A</text>
+              </g>
+              <text x="128" y="210" font-size="12" font-weight="800" fill="#0f172a">D</text>
+              <text x="132" y="64" font-size="12" font-weight="800" fill="#0f172a">M</text>
+
+              <polyline id="sch-b4" data-terms="U2_NEG,F1" class="schematic-branch" points="198,148 198,236" fill="none" stroke="#94a3b8" stroke-width="2.6" />
+              <polyline id="sch-b5" data-terms="U2_POS,F2" class="schematic-branch" points="212,148 212,236" fill="none" stroke="#94a3b8" stroke-width="2.6" />
+              <text x="205" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">U₂</text>
+
+              <line id="sch-bA" data-terms="A_ANODE,A2_NEG" class="schematic-branch" x1="205" y1="40" x2="282" y2="40" stroke="#94a3b8" stroke-width="2.6" />
+              <circle cx="298" cy="40" r="15" fill="#fff" stroke="#1e293b" stroke-width="2" />
+              <text x="298" y="45" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">A₂</text>
+              <text x="275" y="34" font-size="10.5" font-weight="800" fill="#0f172a">−</text>
+              <text x="316" y="34" font-size="10.5" font-weight="800" fill="#dc2626">+</text>
+              <polyline id="sch-b6" data-terms="A2_POS,G" class="schematic-branch" points="313,40 338,40 338,76" fill="none" stroke="#94a3b8" stroke-width="2.6" />
+
+              <polyline id="sch-b7" data-terms="U3_POS,G" class="schematic-branch" points="228,118 282,76 388,76 388,124" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round" />
+              <text x="260" y="69" font-size="12" font-weight="800" fill="#0f172a">G</text>
+
+              <polyline id="sch-b8" data-terms="U3_NEG,K" class="schematic-branch" points="219,146 282,202 388,202 388,150" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round" />
+              <text x="262" y="219" font-size="12" font-weight="800" fill="#0f172a">K</text>
+
+              <line id="sch-b9" data-terms="V_POS,U3_POS" class="schematic-branch" x1="338" y1="76" x2="338" y2="122" stroke="#94a3b8" stroke-width="2.6" />
+              <line id="sch-b10" data-terms="V_NEG,U3_NEG" class="schematic-branch" x1="338" y1="154" x2="338" y2="202" stroke="#94a3b8" stroke-width="2.6" />
+              <circle cx="338" cy="138" r="16" fill="#fff" stroke="#1e293b" stroke-width="2" />
+              <text x="338" y="143" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">V<tspan dy="2" font-size="8">G</tspan></text>
+              <text x="346" y="118" font-size="10.5" font-weight="800" fill="#dc2626">+</text>
+              <text x="346" y="164" font-size="11" font-weight="800" fill="#0f172a">−</text>
+
+              <circle cx="338" cy="76" r="3.5" fill="#1e293b" />
+              <circle cx="338" cy="202" r="3.5" fill="#1e293b" />
+              <circle cx="388" cy="124" r="3.5" fill="#1e293b" />
+              <circle cx="388" cy="150" r="3.5" fill="#1e293b" />
+              <text x="396" y="118" font-size="11" font-weight="800" fill="#dc2626">+</text>
+              <text x="396" y="162" font-size="12" font-weight="800" fill="#0f172a">−</text>
+              <text x="398" y="141" font-size="13" font-weight="800" fill="#1e293b">U₃</text>
+            </svg>
+            <div style="text-align:center;font-size:11px;font-style:italic;color:#64748b;margin-top:4px;">
+              Hình 6.3: Nhấp vào nhánh dây trên sơ đồ để làm nổi bật giắc tương ứng.
+            </div>
+          </div>
+
+          <div class="legend-row">
+            <span><span class="legend-bar" style="background:#10b981;"></span>Đã nối đúng</span>
+            <span><span class="legend-bar" style="background:#94a3b8;"></span>Chưa nối</span>
+            <span><span class="legend-bar" style="background:#ef4444;"></span>Lỗi / Ngược cực</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile"><div class="stat-lbl">Dòng từ trường I₁</div><div id="statI1" class="stat-val mono">0.00 A</div></div>
+            <div class="stat-tile"><div class="stat-lbl">Cảm ứng từ B</div><div id="statB" class="stat-val mono" style="color:#1d4ed8;">0.00 mT</div></div>
+            <div class="stat-tile"><div class="stat-lbl">Áp gia tốc U<sub>G</sub></div><div id="statUG" class="stat-val mono" style="color:#047857;">0.00 V</div></div>
+            <div class="stat-tile"><div class="stat-lbl">Dòng Anode I<sub>A</sub></div><div id="statIA" class="stat-val mono" style="color:#b91c1c;">0.000 mA</div></div>
+          </div>
+
+          <div class="sliders-box">
+            <div style="font-weight:700;color:#334155;">Điều chỉnh nhanh nguồn (hoặc xoay núm)</div>
+            <label class="slider-row">
+              <strong style="width:26px;">U₁</strong>
+              <input id="sliderU1" type="range" min="0" max="6" step="0.1" value="0" />
+              <span id="lblSliderU1" class="mono" style="width:42px;text-align:right;font-weight:700;">0.0V</span>
+            </label>
+            <label class="slider-row">
+              <strong style="width:26px;">U₂</strong>
+              <input id="sliderU2" type="range" min="0" max="6" step="0.1" value="0" />
+              <span id="lblSliderU2" class="mono" style="width:42px;text-align:right;font-weight:700;">0.0V</span>
+            </label>
+            <label class="slider-row">
+              <strong style="width:26px;">U₃</strong>
+              <input id="sliderU3" type="range" min="0" max="12" step="0.1" value="0" />
+              <span id="lblSliderU3" class="mono" style="width:42px;text-align:right;font-weight:700;">0.0V</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB 2: QUỸ ĐẠO ELECTRON -->
+        <div id="tab-orbit" class="tab-pane hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+            <strong>Mặt cắt ngang đèn Magnetron</strong>
+            <span id="orbitBadge" class="badge">Chưa có tia e⁻</span>
+          </div>
+          <div class="orbit-wrap">
+            <canvas id="orbitCanvas" width="380" height="320" style="width:100%;height:auto;display:block;"></canvas>
+            <div class="orbit-overlay mono">
+              <span>U<sub>G</sub>=<b id="orbUG">0.0</b>V</span>
+              <span>I₁=<b id="orbI1">0.00</b>A</span>
+              <span>I<sub>c</sub>=<b id="orbIc">0.00</b>A</span>
+            </div>
+          </div>
+          <p style="margin:0;font-size:11.5px;color:#475569;line-height:1.5;">
+            Electron phát ra từ catot <b>K</b> (cam), được tăng tốc qua lưới <b>G</b> (nét đứt) về anode <b>A</b>. Khi tăng <b>I₁</b>, lực Lorentz bẻ cong quỹ đạo thành đường xoắn; khi <b>I₁ ≥ I<sub>c</sub></b> electron không chạm được anode và dòng <b>A₂</b> giảm mạnh.
+          </p>
+        </div>
+
+        <!-- TAB 3: ĐO & TÍNH e/m -->
+        <div id="tab-measure" class="tab-pane hidden">
+          <div style="display:flex;gap:8px;">
+            <button id="recordBtn" class="btn btn-primary" style="flex:1;justify-content:center;">+ Ghi số liệu (U<sub>G</sub>, I<sub>c</sub>)</button>
+            <button id="clearDataBtn" class="btn btn-danger">Xóa bảng</button>
+          </div>
+          <div class="schematic-box" style="padding:6px;">
+            <canvas id="chartCanvas" width="360" height="175" style="width:100%;height:auto;display:block;"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table class="mono">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>U<sub>G</sub> (V)</th>
+                  <th>I<sub>1</sub> (A)</th>
+                  <th>B<sub>c</sub> (mT)</th>
+                  <th>e/m (×10¹¹)</th>
+                  <th>Sai số</th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody">
+                <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:14px;font-family:inherit;">Chưa có số liệu. Hãy nối đúng mạch, bật K₁–K₃ rồi bấm "Ghi số liệu".</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="calc-box">
+            <strong>Tính thực nghiệm e/m</strong>
+            <div class="calc-row">
+              <label>
+                Nhập dòng tới hạn I<sub>c</sub> (A):
+                <input id="inputIc" type="number" step="0.01" placeholder="Tự lấy theo lý thuyết/bảng..." class="calc-input mono" />
+              </label>
+              <button id="calcEmBtn" class="btn btn-primary">Tính e/m</button>
+            </div>
+            <div id="emOut" class="calc-out">
+              Hằng số mô phỏng: <b>R = 4.0 mm</b>, <b>c = 2.15 mT/A</b>.<br />
+              Công thức: <b>e/m = 8·U<sub>G</sub> / (B<sub>c</sub>² · R²)</b><br />
+              Chuẩn: <b>1.7588 × 10¹¹ C/kg</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    © 2026 Bản quyền thuộc về Khởi — <strong>Lê Văn Khởi Cybersecurity</strong>. Phần mềm mô phỏng phục vụ học tập &amp; thực hành thí nghiệm.
+  </footer>
+
+  <div id="floatTooltip"></div>
+
+  <script>
+  (() => {
+    const PHYS = {
+      emTrue: 1.7588e11,
+      R: 0.004,        // 4.0 mm
+      cCoil: 2.15e-3,  // 2.15 mT/A
+      Rsol: 2.0        // 2.0 Ohm -> U1 0..6V => I1 0..3A
+    };
+
+    const BASE_TERMINALS = [
+      { id: 'D1', x: 458, y: 132, color: '#eab308', ring: '#713f12', label: 'D₁', dx: -18, dy: -10, desc: 'Chốt D₁ — Đầu cuộn dây Solenoid D (trái)' },
+      { id: 'D2', x: 528, y: 98,  color: '#eab308', ring: '#713f12', label: 'D₂', dx: 18,  dy: -8,  desc: 'Chốt D₂ — Đầu cuộn dây Solenoid D (phải)' },
+      { id: 'A1_POS', x: 292, y: 246, color: '#94a3b8', ring: '#475569', label: '+', dx: 18, dy: 4, desc: 'Chốt dương (+) Ampe kế A₁' },
+      { id: 'A1_NEG', x: 292, y: 298, color: '#64748b', ring: '#334155', label: '−', dx: 18, dy: 5, desc: 'Chốt âm (−) Ampe kế A₁' },
+      { id: 'F1', x: 452, y: 334, color: '#1e293b', ring: '#0f172a', label: 'F', dx: 0, dy: 24, desc: 'Chốt sợi đốt F (trái)' },
+      { id: 'F2', x: 548, y: 334, color: '#1e293b', ring: '#0f172a', label: 'F', dx: 0, dy: 24, desc: 'Chốt sợi đốt F (phải)' },
+      { id: 'G', x: 622, y: 272, color: '#dc2626', ring: '#7f1d1d', label: 'G', dx: 0, dy: 23, desc: 'Chốt Lưới (G) đèn Magnetron' },
+      { id: 'K', x: 622, y: 332, color: '#1e293b', ring: '#0f172a', label: 'K', dx: 0, dy: 23, desc: 'Chốt Catot (K) đèn Magnetron' },
+      { id: 'V_POS', x: 696, y: 272, color: '#dc2626', ring: '#1e293b', label: '', dx: 0, dy: 0, desc: 'Chốt dương (+) Vôn kế V' },
+      { id: 'V_NEG', x: 696, y: 332, color: '#1e293b', ring: '#0f172a', label: '', dx: 0, dy: 0, desc: 'Chốt âm (−) Vôn kế V' },
+      { id: 'U1_NEG', x: 256, y: 482, color: '#64748b', ring: '#334155', label: '', dx: 0, dy: 0, desc: 'Cực âm (−) nguồn U₁ (0–6V/5A)' },
+      { id: 'U1_POS', x: 302, y: 482, color: '#94a3b8', ring: '#475569', label: '', dx: 0, dy: 0, desc: 'Cực dương (+) nguồn U₁ (0–6V/5A)' },
+      { id: 'U2_NEG', x: 393, y: 482, color: '#1e293b', ring: '#0f172a', label: '', dx: 0, dy: 0, desc: 'Cực âm (−) nguồn U₂ (0–6V/1A)' },
+      { id: 'U2_POS', x: 439, y: 482, color: '#1e293b', ring: '#0f172a', label: '', dx: 0, dy: 0, desc: 'Cực dương (+) nguồn U₂ (0–6V/1A)' },
+      { id: 'U3_NEG', x: 702, y: 482, color: '#dc2626', ring: '#7f1d1d', label: '', dx: 0, dy: 0, desc: 'Cực âm (−) nguồn U₃ (0–12V/0.1A)' },
+      { id: 'U3_POS', x: 748, y: 482, color: '#dc2626', ring: '#7f1d1d', label: '', dx: 0, dy: 0, desc: 'Cực dương (+) nguồn U₃ (0–12V/0.1A)' },
+    ];
+
+    const MODE8_EXTRA = [
+      { id: 'A2_POS', x: 692, y: 134, color: '#1e293b', ring: '#0f172a', label: 'A₂', dx: 20, dy: 4, desc: 'Chốt A₂(+) — đầu A₂(−) đã nối nội bộ về Anode A' }
+    ];
+    const MODE10_EXTRA = [
+      { id: 'A_ANODE', x: 500, y: 72, color: '#475569', ring: '#0f172a', label: 'A', dx: -16, dy: 4, desc: 'Chốt rời Anode (A) của đèn Magnetron' },
+      { id: 'A2_NEG', x: 660, y: 134, color: '#1e293b', ring: '#0f172a', label: 'A₂−', dx: 0, dy: 23, desc: 'Chốt âm (−) miliampe kế A₂' },
+      { id: 'A2_POS', x: 702, y: 134, color: '#dc2626', ring: '#7f1d1d', label: 'A₂+', dx: 0, dy: 23, desc: 'Chốt dương (+) miliampe kế A₂' }
+    ];
+
+    function getTerminals() {
+      return state.mode === '8' ? BASE_TERMINALS.concat(MODE8_EXTRA) : BASE_TERMINALS.concat(MODE10_EXTRA);
+    }
+    function getTermMap() {
+      const m = {};
+      getTerminals().forEach(t => m[t.id] = t);
+      return m;
+    }
+
+    const state = {
+      wires: [],
+      nextId: 1,
+      selectedColor: '#dc2626',
+      mode: '8',
+      learnMode: 'practice',
+      soundOn: true,
+      wireOpacity: 1.0,
+      pendingTerm: null,
+      isDragging: false,
+      mouseSvg: { x: 0, y: 0 },
+      hintTerms: [],
+      U1: 0, U2: 0, U3: 0,
+      K1: false, K2: false, K3: false,
+      fuse1Ok: true, fuse2Ok: true, fuse3Ok: true,
+      rangeA1: 2.5,
+      rangeA2: 1,
+      check: { m1: false, m2: false, m3: false, a1Rev: false, u3Rev: false, vRev: false, short1: false, short2: false, short3: false },
+      phys: { I1: 0, B_mT: 0, UG: 0, IA_mA: 0, Ic: 0, hot: 0 },
+      needle: { A1: -48, A2: -46, V: -48 },
+      rows: [],
+      examSec: 0,
+      examScore: 100,
+      examTimer: null,
+      examDone: false
+    };
+
+    // Âm thanh Web Audio
+    let actx = null;
+    function beep(kind) {
+      if (!state.soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = actx.currentTime;
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.connect(g); g.connect(actx.destination);
+        if (kind === 'plug') {
+          o.type = 'triangle'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(190, now + 0.06);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          o.start(now); o.stop(now + 0.075);
+        } else if (kind === 'unplug') {
+          o.type = 'sine'; o.frequency.setValueAtTime(290, now); o.frequency.exponentialRampToValueAtTime(130, now + 0.05);
+          g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          o.start(now); o.stop(now + 0.065);
+        } else if (kind === 'switch') {
+          o.type = 'square'; o.frequency.setValueAtTime(720, now); o.frequency.exponentialRampToValueAtTime(300, now + 0.03);
+          g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          o.start(now); o.stop(now + 0.04);
+        } else if (kind === 'fuse') {
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(170, now); o.frequency.linearRampToValueAtTime(55, now + 0.28);
+          g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          o.start(now); o.stop(now + 0.32);
+        } else if (kind === 'ok') {
+          o.type = 'sine'; o.frequency.setValueAtTime(523, now); o.frequency.setValueAtTime(659, now + 0.09); o.frequency.setValueAtTime(784, now + 0.18);
+          g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          o.start(now); o.stop(now + 0.33);
+        }
+      } catch (_) {}
+    }
+
+    // SVG helper
+    const NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, parent = null) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+
+    function drawScale(groupId, r, minDeg, maxDeg, major, minor, labels, innerLabels = null) {
+      const g = document.getElementById(groupId);
+      g.innerHTML = '';
+      const rad = d => (d - 90) * Math.PI / 180;
+      const sx = r * Math.cos(rad(minDeg)), sy = r * Math.sin(rad(minDeg));
+      const ex = r * Math.cos(rad(maxDeg)), ey = r * Math.sin(rad(maxDeg));
+      el('path', { d: `M${sx},${sy} A${r},${r} 0 0,1 ${ex},${ey}`, fill: 'none', stroke: '#1e293b', 'stroke-width': 1.4 }, g);
+      const total = major * minor;
+      for (let i = 0; i <= total; i++) {
+        const a = minDeg + (maxDeg - minDeg) * (i / total);
+        const isMaj = (i % minor === 0);
+        const rIn = isMaj ? r - 9 : r - 4.5;
+        el('line', {
+          x1: rIn * Math.cos(rad(a)), y1: rIn * Math.sin(rad(a)),
+          x2: r * Math.cos(rad(a)), y2: r * Math.sin(rad(a)),
+          stroke: '#1e293b', 'stroke-width': isMaj ? 1.4 : 0.8
+        }, g);
+        if (isMaj) {
+          const idx = i / minor;
+          const t = el('text', { x: (r + 10) * Math.cos(rad(a)), y: (r + 10) * Math.sin(rad(a)) + 3, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: '#0f172a' }, g);
+          t.textContent = labels[idx];
+          if (innerLabels) {
+            const t2 = el('text', { x: (r - 18) * Math.cos(rad(a)), y: (r - 18) * Math.sin(rad(a)) + 3, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 600, fill: '#475569' }, g);
+            t2.textContent = innerLabels[idx];
+          }
+        }
+      }
+    }
+    drawScale('scaleA1', 72, -48, 48, 5, 5, ['0','1','2','3','4','5'], ['0','0.5','1','1.5','2','2.5']);
+    drawScale('scaleA2', 58, -46, 46, 5, 2, ['0','0.2','0.4','0.6','0.8','1']);
+    drawScale('scaleV',  72, -48, 48, 8, 2, ['0','2','4','6','8','10','12','14','16']);
+
+    const terminalsLayer = document.getElementById('terminalsLayer');
+    const wiresLayer = document.getElementById('wiresLayer');
+    const previewWireLayer = document.getElementById('previewWireLayer');
+    const tooltip = document.getElementById('floatTooltip');
+
+    function showTip(html, x, y) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = '1';
+      tooltip.style.left = Math.min(window.innerWidth - 265, x + 14) + 'px';
+      tooltip.style.top = Math.max(8, y - 34) + 'px';
+    }
+    function hideTip() { tooltip.style.opacity = '0'; }
+
+    function renderTerminals() {
+      terminalsLayer.innerHTML = '';
+      getTerminals().forEach(t => {
+        const g = el('g', { class: 'terminal-group', transform: `translate(${t.x}, ${t.y})` }, terminalsLayer);
+        const isHint = state.hintTerms.includes(t.id);
+        const isSel = state.pendingTerm === t.id;
+        el('circle', {
+          class: `term-halo ${isHint ? 'hint-pulse' : ''}`,
+          r: isHint ? 17 : 15,
+          fill: isHint ? 'rgba(245,158,11,0.38)' : (isSel ? 'rgba(37,99,235,0.35)' : 'rgba(59,130,246,0.22)'),
+          stroke: isHint ? '#f59e0b' : (isSel ? '#2563eb' : 'transparent'),
+          'stroke-width': (isHint || isSel) ? 2.5 : 0,
+          opacity: (isHint || isSel) ? 1 : 0
+        }, g);
+        el('circle', { r: 10.5, fill: '#f8fafc', stroke: t.ring, 'stroke-width': 2.2 }, g);
+        el('circle', { r: 7.2, fill: t.color, stroke: t.ring, 'stroke-width': 1 }, g);
+        el('circle', { r: 3.1, fill: '#0f172a', opacity: 0.78 }, g);
+        if (t.label) {
+          const tx = el('text', {
+            x: t.dx, y: t.dy, 'text-anchor': 'middle',
+            'font-size': 12, 'font-weight': 800, fill: '#0f172a',
+            stroke: '#f8fafc', 'stroke-width': 3, 'paint-order': 'stroke'
+          }, g);
+          tx.textContent = t.label;
+        }
+        g.addEventListener('pointerenter', e => showTip(`<b>${t.id}</b> — ${t.desc}`, e.clientX, e.clientY));
+        g.addEventListener('pointermove', e => showTip(`<b>${t.id}</b> — ${t.desc}`, e.clientX, e.clientY));
+        g.addEventListener('pointerleave', hideTip);
+        g.addEventListener('pointerdown', e => { e.stopPropagation(); termDown(t.id); });
+        g.addEventListener('pointerup', e => { e.stopPropagation(); termUp(t.id); });
+      });
+    }
+
+    function wirePath(p1, p2, customDroop = null) {
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      const droop = customDroop !== null ? customDroop : Math.min(115, Math.max(36, dist * 0.34));
+      return `M${p1.x},${p1.y} C${p1.x + dx * 0.28},${p1.y + dy * 0.22 + droop} ${p1.x + dx * 0.72},${p1.y + dy * 0.78 + droop} ${p2.x},${p2.y}`;
+    }
+
+    function renderWires() {
+      wiresLayer.innerHTML = '';
+      const tm = getTermMap();
+      const stacks = {};
+      state.wires.forEach(w => {
+        if (!tm[w.from] || !tm[w.to]) return;
+        const sf = (stacks[w.from] = stacks[w.from] || 0); stacks[w.from]++;
+        const st = (stacks[w.to] = stacks[w.to] || 0); stacks[w.to]++;
+        const p1 = { x: tm[w.from].x + sf * 4.5, y: tm[w.from].y - sf * 5 };
+        const p2 = { x: tm[w.to].x + st * 4.5, y: tm[w.to].y - st * 5 };
+        const d = wirePath(p1, p2, w.droop ?? null);
+        const g = el('g', { class: 'wire-group', opacity: state.wireOpacity }, wiresLayer);
+        el('path', { d, fill: 'none', stroke: '#0f172a', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.16, transform: 'translate(0,4)' }, g);
+        el('path', { class: 'wire-core', d, fill: 'none', stroke: w.color, 'stroke-width': 4.4, 'stroke-linecap': 'round' }, g);
+        el('path', { d, fill: 'none', stroke: 'rgba(255,255,255,0.4)', 'stroke-width': 1.2, 'stroke-linecap': 'round', 'pointer-events': 'none' }, g);
+        [p1, p2].forEach(p => {
+          el('rect', { x: p.x - 5.5, y: p.y - 6, width: 11, height: 12, rx: 3, fill: w.color, stroke: '#0f172a', 'stroke-width': 1 }, g);
+        });
+        const hit = el('path', { class: 'wire-hit', d, fill: 'none', stroke: 'transparent', 'stroke-width': 16 }, g);
+        hit.addEventListener('pointerenter', e => showTip(`Dây <b>${w.from} ↔ ${w.to}</b> — <i>Nhấp/chuột phải để tháo</i>`, e.clientX, e.clientY));
+        hit.addEventListener('pointermove', e => showTip(`Dây <b>${w.from} ↔ ${w.to}</b> — <i>Nhấp/chuột phải để tháo</i>`, e.clientX, e.clientY));
+        hit.addEventListener('pointerleave', hideTip);
+        hit.addEventListener('click', e => { e.stopPropagation(); removeWire(w.id); });
+        hit.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); removeWire(w.id); });
+      });
+      document.getElementById('wireCount').textContent = state.wires.length;
+    }
+
+    function renderPreview() {
+      previewWireLayer.innerHTML = '';
+      if (!state.pendingTerm) return;
+      const tm = getTermMap();
+      if (!tm[state.pendingTerm]) return;
+      el('path', {
+        d: wirePath(tm[state.pendingTerm], state.mouseSvg, 30),
+        fill: 'none', stroke: state.selectedColor, 'stroke-width': 4,
+        'stroke-dasharray': '7 5', 'stroke-linecap': 'round', opacity: 0.85
+      }, previewWireLayer);
+    }
+
+    const panelSvg = document.getElementById('panelSvg');
+    function toSvgPt(cx, cy) {
+      const p = panelSvg.createSVGPoint();
+      p.x = cx; p.y = cy;
+      return p.matrixTransform(panelSvg.getScreenCTM().inverse());
+    }
+    panelSvg.addEventListener('pointermove', e => {
+      if (!state.pendingTerm) return;
+      state.mouseSvg = toSvgPt(e.clientX, e.clientY);
+      renderPreview();
+    });
+    panelSvg.addEventListener('pointerup', () => { state.isDragging = false; });
+    panelSvg.addEventListener('click', () => {
+      if (state.pendingTerm && !state.isDragging) {
+        state.pendingTerm = null; renderTerminals(); renderPreview();
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.pendingTerm) {
+        state.pendingTerm = null; state.isDragging = false; renderTerminals(); renderPreview();
+      }
+    });
+
+    function termDown(id) {
+      const tm = getTermMap();
+      if (!state.pendingTerm) {
+        state.pendingTerm = id; state.isDragging = true;
+        state.mouseSvg = { x: tm[id].x, y: tm[id].y };
+        renderTerminals();
+      } else if (state.pendingTerm === id) {
+        state.pendingTerm = null; state.isDragging = false;
+        renderTerminals(); renderPreview();
+      } else {
+        addWire(state.pendingTerm, id, state.selectedColor);
+        state.pendingTerm = null; state.isDragging = false;
+        renderTerminals(); renderPreview();
+      }
+    }
+    function termUp(id) {
+      if (state.isDragging && state.pendingTerm && state.pendingTerm !== id) {
+        addWire(state.pendingTerm, id, state.selectedColor);
+        state.pendingTerm = null; state.isDragging = false;
+        renderTerminals(); renderPreview();
+      }
+    }
+
+    function addWire(from, to, color, droop = null) {
+      if (state.wires.some(w => (w.from === from && w.to === to) || (w.from === to && w.to === from))) {
+        setStatus('warn', `Hai giắc <b>${from}</b> và <b>${to}</b> đã có dây nối.`);
+        return;
+      }
+      state.wires.push({ id: state.nextId++, from, to, color, droop });
+      state.hintTerms = [];
+      beep('plug');
+      renderWires();
+      evaluate(false);
+    }
+    function removeWire(id) {
+      state.wires = state.wires.filter(w => w.id !== id);
+      beep('unplug'); hideTip();
+      renderWires();
+      evaluate(false);
+    }
+
+    // Union-Find
+    function buildUF() {
+      const p = {};
+      getTerminals().forEach(t => p[t.id] = t.id);
+      const find = x => p[x] === x ? x : (p[x] = find(p[x]));
+      state.wires.forEach(w => {
+        if (p[w.from] && p[w.to]) {
+          const ra = find(w.from), rb = find(w.to);
+          if (ra !== rb) p[ra] = rb;
+        }
+      });
+      return { same: (a, b) => p[a] && p[b] && find(a) === find(b) };
+    }
+
+    function setStatus(type, html) {
+      const b = document.getElementById('statusBanner');
+      const ic = document.getElementById('statusIcon');
+      document.getElementById('statusText').innerHTML = html;
+      b.className = 'status-banner' + (type === 'ok' ? ' ok' : type === 'warn' ? ' warn' : type === 'error' ? ' error' : '');
+      ic.textContent = type === 'ok' ? '✅' : type === 'warn' ? '⚠️' : type === 'error' ? '🚨' : 'ℹ️';
+    }
+
+    function updateCard(id, ok, text, isErr = false) {
+      const card = document.getElementById('card' + id);
+      const badge = document.getElementById('badge' + id);
+      document.getElementById('desc' + id).textContent = text;
+      card.className = 'm-card' + (ok ? ' ok' : isErr ? ' err' : '');
+      badge.className = 'badge' + (ok ? ' ok' : isErr ? ' err' : ' warn');
+      badge.textContent = ok ? 'Đúng ✓' : isErr ? 'Lỗi!' : 'Chưa xong';
+    }
+
+    function evaluate(showMsg) {
+      const uf = buildUF();
+      const short1 = uf.same('U1_POS', 'U1_NEG');
+      const short2 = uf.same('U2_POS', 'U2_NEG');
+      const short3 = uf.same('U3_POS', 'U3_NEG');
+
+      // Mạch 1: U1(+) - D - A1(+) - A1(-) - U1(-)
+      const m1Ok = (uf.same('U1_NEG', 'A1_NEG') && ((uf.same('A1_POS', 'D1') && uf.same('D2', 'U1_POS')) || (uf.same('A1_POS', 'D2') && uf.same('D1', 'U1_POS'))));
+      const a1Rev = (uf.same('U1_NEG', 'A1_POS') && ((uf.same('A1_NEG', 'D1') && uf.same('D2', 'U1_POS')) || (uf.same('A1_NEG', 'D2') && uf.same('D1', 'U1_POS'))));
+      const m1 = !short1 && m1Ok;
+
+      // Mạch 2: U2(+) - F1/F2 - U2(-)
+      const m2 = !short2 && ((uf.same('U2_POS', 'F1') && uf.same('U2_NEG', 'F2')) || (uf.same('U2_POS', 'F2') && uf.same('U2_NEG', 'F1')));
+
+      // Mạch 3
+      const vOk = uf.same('V_POS', 'U3_POS') && uf.same('V_NEG', 'U3_NEG');
+      const vRev = uf.same('V_POS', 'U3_NEG') && uf.same('V_NEG', 'U3_POS');
+      const u3Rev = uf.same('U3_NEG', 'G') && uf.same('U3_POS', 'K');
+      let m3Core = uf.same('U3_POS', 'G') && uf.same('U3_POS', 'A2_POS') && uf.same('U3_NEG', 'K') && vOk;
+      if (state.mode === '10') m3Core = m3Core && uf.same('A_ANODE', 'A2_NEG');
+      const m3 = !short3 && m3Core;
+
+      state.check = { m1, m2, m3, a1Rev, u3Rev, vRev, short1, short2, short3 };
+
+      updateCard('M1', m1, short1 ? 'Ngắn mạch nguồn U₁!' : a1Rev ? 'Đảo cực Ampe kế A₁!' : 'U₁(+) → D₁, D₂ → A₁(+), A₁(−) → U₁(−)', short1 || a1Rev);
+      updateCard('M2', m2, short2 ? 'Ngắn mạch nguồn U₂!' : 'U₂(+) → F₁/F₂ → U₂(−)', short2);
+      updateCard('M3', m3,
+        short3 ? 'Ngắn mạch nguồn U₃!' :
+        u3Rev ? 'Đảo cực nguồn U₃!' :
+        vRev ? 'Đảo cực Vôn kế V!' :
+        state.mode === '10' ? 'U₃(+)→G, A₂+, V+ | U₃(−)→K, V− | A→A₂−' : 'U₃(+)→G, A₂, V+ | U₃(−)→K, V−',
+        short3 || u3Rev || vRev
+      );
+
+      const sb = (id, ok, err = false) => {
+        const n = document.getElementById(id);
+        if (n) n.setAttribute('stroke', err ? '#ef4444' : ok ? '#10b981' : '#94a3b8');
+      };
+      sb('sch-b1', uf.same('U1_POS', 'D1') || uf.same('U1_POS', 'D2'), short1);
+      sb('sch-b2', uf.same('U1_NEG', 'A1_NEG'), a1Rev || short1);
+      sb('sch-b3', uf.same('A1_POS', 'D1') || uf.same('A1_POS', 'D2'), a1Rev || short1);
+      sb('sch-b4', m2, short2); sb('sch-b5', m2, short2);
+      sb('sch-bA', state.mode === '8' ? true : uf.same('A_ANODE', 'A2_NEG'));
+      sb('sch-b6', uf.same('U3_POS', 'A2_POS'), short3 || u3Rev);
+      sb('sch-b7', uf.same('U3_POS', 'G'), short3 || u3Rev);
+      sb('sch-b8', uf.same('U3_NEG', 'K'), short3 || u3Rev);
+      sb('sch-b9', uf.same('V_POS', 'U3_POS'), vRev);
+      sb('sch-b10', uf.same('V_NEG', 'U3_NEG'), vRev);
+
+      checkFuses();
+
+      if (showMsg) {
+        if (short1 || short2 || short3) {
+          penalizeExam(15);
+          setStatus('error', 'Phát hiện <b>ngắn mạch nguồn</b>! Hãy tháo dây nối trực tiếp (+) với (−) trước khi bật công tắc.');
+        } else if (m1 && m2 && m3) {
+          beep('ok');
+          if (state.learnMode === 'exam' && !state.examDone) {
+            state.examDone = true;
+            clearInterval(state.examTimer);
+            setStatus('ok', `Hoàn thành xuất sắc! Thời gian: <b>${fmtTime(state.examSec)}</b> &bull; Điểm: <b>${state.examScore}/100</b>.`);
+          } else {
+            setStatus('ok', '<b>Mạch đã nối chính xác 100%!</b> Hãy bật K₁, K₂, K₃, tăng U₂ ≥ 3.5V để nung nóng sợi đốt rồi chỉnh U₃ và U₁.');
+          }
+        } else {
+          penalizeExam(5);
+          const miss = [];
+          if (!m1) miss.push('Mạch 1 (U₁–D–A₁)');
+          if (!m2) miss.push('Mạch 2 (U₂–F)');
+          if (!m3) miss.push('Mạch 3 (U₃–G–K–A₂–V' + (state.mode === '10' ? '–A' : '') + ')');
+          setStatus('warn', `Chưa hoàn chỉnh: <b>${miss.join(', ')}</b>.`);
+        }
+      }
+    }
+
+    function penalizeExam(pts) {
+      if (state.learnMode === 'exam' && !state.examDone) {
+        state.examScore = Math.max(0, state.examScore - pts);
+        document.getElementById('examScore').textContent = state.examScore + 'đ';
+      }
+    }
+
+    function spark(x, y) {
+      const c = el('circle', { cx: x, cy: y, r: 14, fill: '#facc15', stroke: '#ef4444', 'stroke-width': 3, class: 'spark', style: `transform-origin:${x}px ${y}px` }, document.getElementById('sparkLayer'));
+      setTimeout(() => c.remove(), 580);
+    }
+
+    function checkFuses() {
+      if (state.K1 && state.check.short1 && state.fuse1Ok) {
+        state.fuse1Ok = false; state.K1 = false; beep('fuse'); spark(90, 476); penalizeExam(15);
+        setStatus('error', '💥 <b>Đứt cầu chì F-5A</b> do ngắn mạch U₁! Gỡ dây chập rồi bấm nút <b>Thay cầu chì</b>.');
+      }
+      if (state.K2 && state.check.short2 && state.fuse2Ok) {
+        state.fuse2Ok = false; state.K2 = false; beep('fuse'); spark(601, 476); penalizeExam(15);
+        setStatus('error', '💥 <b>Đứt cầu chì F-1A</b> do ngắn mạch U₂! Gỡ dây chập rồi bấm nút <b>Thay cầu chì</b>.');
+      }
+      if (state.K3 && state.check.short3 && state.fuse3Ok) {
+        state.fuse3Ok = false; state.K3 = false; beep('fuse'); spark(910, 476); penalizeExam(15);
+        setStatus('error', '💥 <b>Đứt cầu chì F-0.5A</b> do ngắn mạch U₃! Gỡ dây chập rồi bấm nút <b>Thay cầu chì</b>.');
+      }
+      syncSwitches();
+    }
+
+    function syncSwitches() {
+      ['1','2','3'].forEach(n => {
+        document.getElementById('ledK' + n).setAttribute('fill', state['K' + n] ? 'url(#ledOn)' : '#7f1d1d');
+        document.getElementById('toggleK' + n).setAttribute('cy', state['K' + n] ? -5 : 5);
+        document.getElementById('fuseWarnU' + n).classList.toggle('hidden', state['fuse' + n + 'Ok']);
+      });
+      document.getElementById('rangeKnobA1').setAttribute('cx', state.rangeA1 === 2.5 ? -9 : 9);
+      document.getElementById('rangeKnobA2').setAttribute('cx', state.rangeA2 === 1 ? -9 : 9);
+    }
+
+    ['1','2','3'].forEach(n => {
+      document.getElementById('switchK' + n).addEventListener('click', () => {
+        if (!state['fuse' + n + 'Ok']) {
+          setStatus('error', `Cầu chì nguồn U${n} bị đứt! Hãy bấm vào nắp cầu chì hoặc nút Thay cầu chì.`);
+          return;
+        }
+        state['K' + n] = !state['K' + n];
+        beep('switch'); checkFuses(); syncSwitches();
+      });
+      document.getElementById('fuseU' + n).addEventListener('click', () => {
+        if (!state['fuse' + n + 'Ok']) {
+          state['fuse' + n + 'Ok'] = true; beep('plug'); syncSwitches();
+          setStatus('ok', `Đã thay cầu chì mới cho nguồn <b>U${n}</b>.`);
+        }
+      });
+    });
+    document.getElementById('replaceAllFuseBtn').addEventListener('click', () => {
+      state.fuse1Ok = state.fuse2Ok = state.fuse3Ok = true;
+      beep('plug'); syncSwitches();
+      setStatus('ok', 'Đã thay mới tất cả cầu chì (F-5A, F-1A, F-0.5A).');
+    });
+    document.getElementById('rangeSwitchA1').addEventListener('click', () => {
+      state.rangeA1 = state.rangeA1 === 2.5 ? 5 : 2.5; beep('switch'); syncSwitches();
+    });
+    document.getElementById('rangeSwitchA2').addEventListener('click', () => {
+      state.rangeA2 = state.rangeA2 === 1 ? 5 : 1; beep('switch'); syncSwitches();
+    });
+
+    function setV(num, v) {
+      const max = num === 3 ? 12 : 6;
+      v = Math.max(0, Math.min(max, Math.round(v * 10) / 10));
+      state['U' + num] = v;
+      document.getElementById('knobPtrU' + num).setAttribute('transform', `rotate(${-135 + (v / max) * 270})`);
+      document.getElementById('valU' + num).textContent = v.toFixed(1) + 'V';
+      document.getElementById('sliderU' + num).value = v;
+      document.getElementById('lblSliderU' + num).textContent = v.toFixed(1) + 'V';
+    }
+    [1,2,3].forEach(num => {
+      const max = num === 3 ? 12 : 6;
+      document.getElementById('sliderU' + num).addEventListener('input', e => setV(num, parseFloat(e.target.value)));
+      const knob = document.getElementById('knobU' + num);
+      let drag = false, sy = 0, sv = 0;
+      knob.addEventListener('pointerdown', e => { drag = true; sy = e.clientY; sv = state['U' + num]; knob.setPointerCapture(e.pointerId); });
+      knob.addEventListener('pointermove', e => { if (drag) setV(num, sv + (sy - e.clientY) / 120 * max); });
+      knob.addEventListener('pointerup', () => drag = false);
+    });
+
+    // Mô phỏng vật lý & kim đồng hồ
+    function loop() {
+      const { m1, m2, m3, a1Rev, vRev } = state.check;
+      const u1On = state.K1 && state.fuse1Ok;
+      const u2On = state.K2 && state.fuse2Ok;
+      const u3On = state.K3 && state.fuse3Ok;
+
+      const I1 = (u1On && (m1 || a1Rev)) ? state.U1 / PHYS.Rsol : 0;
+      const B_mT = PHYS.cCoil * I1 * 1000;
+      const hot = (u2On && m2 && state.U2 >= 1.8) ? Math.min(1, (state.U2 - 1.5) / 3.0) : 0;
+      document.getElementById('filamentGlowCircle').setAttribute('opacity', hot.toFixed(2));
+      document.getElementById('filamentPath').setAttribute('stroke', hot > 0.1 ? '#fef08a' : '#dc2626');
+
+      let UG = 0, IA = 0, Ic = 0;
+      if (u3On && m3) {
+        UG = state.U3;
+        const Bc = Math.sqrt((8 * UG) / (PHYS.emTrue * PHYS.R * PHYS.R));
+        Ic = Bc / PHYS.cCoil;
+        if (hot > 0.05 && UG > 0.1) {
+          const Ia0 = hot * (0.44 + 0.045 * UG);
+          IA = Ia0 / (1 + Math.exp((I1 - Ic) / 0.11)) + 0.003;
+        }
+      }
+      state.phys = { I1, B_mT, UG, IA_mA: IA, Ic, hot };
+
+      const tA1 = (a1Rev && u1On && state.U1 > 0.1) ? -54 : -48 + Math.min(1.06, I1 / state.rangeA1) * 96;
+      const tA2 = -46 + Math.min(1.06, IA / state.rangeA2) * 92;
+      const tV  = (vRev && u3On && state.U3 > 0.1) ? -54 : -48 + Math.min(1.06, UG / 16) * 96;
+
+      state.needle.A1 += (tA1 - state.needle.A1) * 0.16;
+      state.needle.A2 += (tA2 - state.needle.A2) * 0.16;
+      state.needle.V  += (tV  - state.needle.V)  * 0.16;
+
+      document.getElementById('needleA1').setAttribute('transform', `translate(83,108) rotate(${state.needle.A1.toFixed(2)})`);
+      document.getElementById('needleA2').setAttribute('transform', `translate(84,88) rotate(${state.needle.A2.toFixed(2)})`);
+      document.getElementById('needleV').setAttribute('transform',  `translate(84,108) rotate(${state.needle.V.toFixed(2)})`);
+
+      document.getElementById('readoutA1').textContent = I1 > state.rangeA1 ? 'QUÁ THANG' : I1.toFixed(2) + ' A';
+      document.getElementById('readoutA2').textContent = IA > state.rangeA2 ? 'QUÁ' : IA.toFixed(2) + ' mA';
+      document.getElementById('readoutV').textContent  = UG.toFixed(2) + ' V';
+
+      document.getElementById('statI1').textContent = I1.toFixed(2) + ' A';
+      document.getElementById('statB').textContent  = B_mT.toFixed(2) + ' mT';
+      document.getElementById('statUG').textContent = UG.toFixed(2) + ' V';
+      document.getElementById('statIA').textContent = IA.toFixed(3) + ' mA';
+      document.getElementById('orbUG').textContent  = UG.toFixed(1);
+      document.getElementById('orbI1').textContent  = I1.toFixed(2);
+      document.getElementById('orbIc').textContent  = Ic.toFixed(2);
+
+      drawOrbit();
+      requestAnimationFrame(loop);
+    }
+
+    // Quỹ đạo electron
+    const oCanvas = document.getElementById('orbitCanvas');
+    const octx = oCanvas.getContext('2d');
+    const pts = Array.from({ length: 18 }, (_, i) => ({ ang: (i / 18) * Math.PI * 2, t: Math.random() }));
+
+    function drawOrbit() {
+      const w = oCanvas.width, h = oCanvas.height, cx = w / 2, cy = h / 2;
+      const rA = 120, rG = 78, rK = 22;
+      octx.fillStyle = '#0b1220'; octx.fillRect(0, 0, w, h);
+
+      const ba = Math.min(0.42, state.phys.B_mT / 6.5);
+      if (ba > 0.02) {
+        octx.strokeStyle = `rgba(96,165,250,${ba})`; octx.lineWidth = 1.2;
+        for (let x = 28; x < w; x += 36) for (let y = 28; y < h; y += 36) {
+          octx.beginPath();
+          octx.moveTo(x - 4, y - 4); octx.lineTo(x + 4, y + 4);
+          octx.moveTo(x + 4, y - 4); octx.lineTo(x - 4, y + 4);
+          octx.stroke();
+        }
+      }
+      octx.beginPath(); octx.arc(cx, cy, rA, 0, Math.PI * 2);
+      octx.strokeStyle = '#94a3b8'; octx.lineWidth = 5; octx.stroke();
+      octx.save(); octx.setLineDash([5, 5]);
+      octx.beginPath(); octx.arc(cx, cy, rG, 0, Math.PI * 2);
+      octx.strokeStyle = '#38bdf8'; octx.lineWidth = 1.8; octx.stroke();
+      octx.restore();
+
+      const hot = state.phys.hot;
+      const gr = octx.createRadialGradient(cx, cy, 4, cx, cy, rK + 12);
+      gr.addColorStop(0, hot > 0.1 ? '#fef08a' : '#475569');
+      gr.addColorStop(0.6, hot > 0.1 ? '#f97316' : '#334155');
+      gr.addColorStop(1, 'rgba(249,115,22,0)');
+      octx.fillStyle = gr;
+      octx.beginPath(); octx.arc(cx, cy, rK + 12, 0, Math.PI * 2); octx.fill();
+      octx.beginPath(); octx.arc(cx, cy, rK, 0, Math.PI * 2);
+      octx.strokeStyle = '#f8fafc'; octx.lineWidth = 1.5; octx.stroke();
+
+      const badge = document.getElementById('orbitBadge');
+      if (hot < 0.08 || state.phys.UG < 0.2) {
+        badge.textContent = 'Chưa có tia e⁻'; badge.className = 'badge'; return;
+      }
+      const ratio = state.phys.Ic > 0 ? state.phys.I1 / state.phys.Ic : 0;
+      const cut = ratio >= 1.0;
+      badge.textContent = cut ? 'Bị cắt (I₁ ≥ Ic)' : 'Chạm Anode A';
+      badge.className = 'badge ' + (cut ? 'err' : 'ok');
+
+      pts.forEach(p => {
+        p.t = (p.t + 0.015) % 1;
+        const maxR = cut ? (rK + (rA - rK) * Math.max(0.28, 0.92 / Math.max(1, ratio))) : rA;
+        let px = cx, py = cy;
+        octx.beginPath();
+        for (let s = 0; s <= 24; s++) {
+          const u = s / 24;
+          const r = cut ? rK + (maxR - rK) * Math.sin(u * Math.PI) : rK + (maxR - rK) * u;
+          const th = p.ang + u * ratio * 2.1;
+          const x = cx + r * Math.cos(th), y = cy + r * Math.sin(th);
+          if (s === 0) octx.moveTo(x, y); else octx.lineTo(x, y);
+          if (Math.abs(u - p.t) < 0.045) { px = x; py = y; }
+        }
+        octx.strokeStyle = cut ? 'rgba(251,113,133,0.3)' : 'rgba(56,189,248,0.35)';
+        octx.lineWidth = 1.4; octx.stroke();
+        octx.beginPath(); octx.arc(px, py, 3, 0, Math.PI * 2);
+        octx.fillStyle = cut ? '#fda4af' : '#7dd3fc'; octx.fill();
+      });
+    }
+
+    // Biểu đồ & bảng đo
+    const cCanvas = document.getElementById('chartCanvas');
+    const cctx = cCanvas.getContext('2d');
+    function drawChart() {
+      const w = cCanvas.width, h = cCanvas.height, pl = 40, pr = 12, pt = 12, pb = 26;
+      cctx.fillStyle = '#fff'; cctx.fillRect(0, 0, w, h);
+      cctx.strokeStyle = '#e2e8f0'; cctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pt + (h - pt - pb) * (i / 4);
+        cctx.beginPath(); cctx.moveTo(pl, y); cctx.lineTo(w - pr, y); cctx.stroke();
+      }
+      cctx.strokeStyle = '#334155'; cctx.lineWidth = 1.4;
+      cctx.beginPath(); cctx.moveTo(pl, pt); cctx.lineTo(pl, h - pb); cctx.lineTo(w - pr, h - pb); cctx.stroke();
+      cctx.fillStyle = '#475569'; cctx.font = '10px sans-serif';
+      cctx.fillText('I₁ (A)', w / 2 - 12, h - 6);
+      cctx.fillText('I_A', 6, pt + 10);
+      if (state.rows.length === 0) return;
+      const sorted = [...state.rows].sort((a, b) => a.I1 - b.I1);
+      const maxIA = Math.max(0.8, ...sorted.map(r => r.IA));
+      cctx.strokeStyle = '#1e3a8a'; cctx.lineWidth = 2; cctx.beginPath();
+      sorted.forEach((r, i) => {
+        const x = pl + (r.I1 / 3.0) * (w - pl - pr);
+        const y = h - pb - (r.IA / maxIA) * (h - pt - pb);
+        if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+      });
+      cctx.stroke();
+      sorted.forEach(r => {
+        const x = pl + (r.I1 / 3.0) * (w - pl - pr);
+        const y = h - pb - (r.IA / maxIA) * (h - pt - pb);
+        cctx.beginPath(); cctx.arc(x, y, 3.5, 0, Math.PI * 2); cctx.fillStyle = '#dc2626'; cctx.fill();
+      });
+    }
+
+    function renderTable() {
+      const tb = document.getElementById('dataTableBody');
+      if (state.rows.length === 0) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:14px;font-family:inherit;">Chưa có số liệu. Hãy nối đúng mạch, bật K₁–K₃ rồi bấm "Ghi số liệu".</td></tr>';
+        drawChart(); return;
+      }
+      tb.innerHTML = state.rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.UG.toFixed(1)}</td>
+          <td style="color:#1d4ed8;font-weight:700;">${r.I1.toFixed(2)}</td>
+          <td>${r.Bc_mT.toFixed(2)}</td>
+          <td style="color:#4338ca;font-weight:700;">${(r.em / 1e11).toFixed(3)}</td>
+          <td>${r.err.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+      drawChart();
+    }
+
+    document.getElementById('recordBtn').addEventListener('click', () => {
+      if (!(state.check.m1 && state.check.m2 && state.check.m3)) {
+        setStatus('warn', 'Hãy nối đúng cả 3 mạch trước khi ghi số liệu!'); return;
+      }
+      if (state.phys.UG < 0.5 || state.phys.I1 < 0.05) {
+        setStatus('warn', 'Hãy bật K₁, K₂, K₃ và tăng U₃, U₁ lớn hơn 0.'); return;
+      }
+      const Bc = PHYS.cCoil * state.phys.I1;
+      const em = (8 * state.phys.UG) / (Bc * Bc * PHYS.R * PHYS.R);
+      const err = Math.abs(em - PHYS.emTrue) / PHYS.emTrue * 100;
+      state.rows.push({ UG: state.phys.UG, I1: state.phys.I1, IA: state.phys.IA_mA, Bc_mT: Bc * 1000, em, err });
+      beep('plug'); renderTable();
+    });
+    document.getElementById('clearDataBtn').addEventListener('click', () => { state.rows = []; renderTable(); });
+
+    document.getElementById('calcEmBtn').addEventListener('click', () => {
+      let Ic = parseFloat(document.getElementById('inputIc').value);
+      const UG = state.phys.UG > 0.2 ? state.phys.UG : (state.rows.at(-1)?.UG || 0);
+      if (isNaN(Ic) || Ic <= 0) Ic = state.phys.Ic;
+      if (UG <= 0.1 || Ic <= 0) { setStatus('warn', 'Hãy tăng U₃ > 0V hoặc nhập I_c hợp lệ.'); return; }
+      const Bc = PHYS.cCoil * Ic;
+      const em = (8 * UG) / (Bc * Bc * PHYS.R * PHYS.R);
+      const err = Math.abs(em - PHYS.emTrue) / PHYS.emTrue * 100;
+      document.getElementById('emOut').innerHTML = `
+        <b>B<sub>c</sub> = ${(Bc * 1000).toFixed(2)} mT</b><br />
+        <b>e/m = ${(em / 1e11).toFixed(3)} × 10¹¹ C/kg</b> &nbsp;|&nbsp; Sai số: <b>${err.toFixed(1)}%</b>
+      `;
+    });
+
+    // Chuyển chế độ 8 / 10 dây
+    const m8 = document.getElementById('modeBtn8');
+    const m10 = document.getElementById('modeBtn10');
+    function switchMode(m) {
+      state.mode = m; state.wires = []; state.pendingTerm = null; state.hintTerms = [];
+      m8.className = 'seg-btn' + (m === '8' ? ' active' : '');
+      m10.className = 'seg-btn' + (m === '10' ? ' active' : '');
+      document.getElementById('noteInternalA').classList.toggle('hidden', m !== '8');
+      document.getElementById('openAMarkers').classList.toggle('hidden', m === '8');
+      document.getElementById('traceA_internal').setAttribute('stroke-dasharray', m === '8' ? '' : '5 4');
+      document.getElementById('traceA_internal').setAttribute('opacity', m === '8' ? '1' : '0.35');
+      renderTerminals(); renderWires(); renderPreview(); evaluate(false);
+    }
+    m8.addEventListener('click', () => switchMode('8'));
+    m10.addEventListener('click', () => switchMode('10'));
+
+    // Chế độ Luyện tập / Thi
+    function fmtTime(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    document.getElementById('learnPractice').addEventListener('click', () => {
+      state.learnMode = 'practice'; clearInterval(state.examTimer);
+      document.getElementById('examBadge').classList.remove('show');
+      document.getElementById('hintBtn').classList.remove('hidden');
+      document.getElementById('learnPractice').className = 'seg-btn active';
+      document.getElementById('learnExam').className = 'seg-btn';
+    });
+    document.getElementById('learnExam').addEventListener('click', () => {
+      state.learnMode = 'exam'; state.examSec = 0; state.examScore = 100; state.examDone = false;
+      state.wires = []; state.hintTerms = []; renderWires(); evaluate(false);
+      document.getElementById('examTime').textContent = '00:00';
+      document.getElementById('examScore').textContent = '100đ';
+      document.getElementById('examBadge').classList.add('show');
+      document.getElementById('hintBtn').classList.add('hidden');
+      document.getElementById('learnExam').className = 'seg-btn active-exam';
+      document.getElementById('learnPractice').className = 'seg-btn';
+      clearInterval(state.examTimer);
+      state.examTimer = setInterval(() => {
+        state.examSec++;
+        document.getElementById('examTime').textContent = fmtTime(state.examSec);
+      }, 1000);
+      setStatus('warn', '⏱ <b>Bắt đầu thi bấm giờ!</b> Gợi ý đã ẩn. Sai hoặc chập nguồn sẽ bị trừ điểm.');
+    });
+
+    document.getElementById('checkBtn').addEventListener('click', () => evaluate(true));
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const uf = buildUF();
+      const steps = [
+        ['U1_POS', 'D1', 'Nối <b>U₁(+)</b> lên đầu cuộn dây <b>D₁</b>.'],
+        ['D2', 'A1_POS', 'Nối <b>D₂</b> sang chốt dương <b>A₁(+)</b>.'],
+        ['A1_NEG', 'U1_NEG', 'Nối <b>A₁(−)</b> về cực âm <b>U₁(−)</b>.'],
+        ['U2_POS', 'F1', 'Nối <b>U₂(+)</b> tới chốt sợi đốt <b>F₁</b>.'],
+        ['U2_NEG', 'F2', 'Nối <b>U₂(−)</b> tới chốt sợi đốt <b>F₂</b>.'],
+        ['U3_POS', 'G', 'Nối <b>U₃(+)</b> tới chốt Lưới <b>G</b>.'],
+        ['U3_POS', 'V_POS', 'Nối <b>U₃(+)</b> (hoặc G) tới chốt dương <b>V(+)</b>.'],
+        ['U3_NEG', 'K', 'Nối <b>U₃(−)</b> tới chốt Catot <b>K</b>.'],
+        ['U3_NEG', 'V_NEG', 'Nối <b>U₃(−)</b> (hoặc K) tới chốt âm <b>V(−)</b>.'],
+        ['G', 'A2_POS', 'Nối từ <b>G</b> lên chốt dương <b>A₂(+)</b>.']
+      ];
+      if (state.mode === '10') steps.push(['A_ANODE', 'A2_NEG', 'Nối chốt rời <b>Anode A</b> tới chốt âm <b>A₂(−)</b>.']);
+      const next = steps.find(s => !uf.same(s[0], s[1]));
+      if (!next) { setStatus('ok', 'Tất cả các bước đã đủ! Bấm <b>Kiểm tra mạch</b>.'); return; }
+      state.hintTerms = [next[0], next[1]];
+      renderTerminals();
+      setStatus('info', `💡 <b>Gợi ý:</b> ${next[2]}`);
+    });
+
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      state.wires = []; state.nextId = 1;
+      const list = [
+        ['U1_POS', 'D1', '#dc2626', 65],
+        ['D2', 'A1_POS', '#dc2626', 35],
+        ['A1_NEG', 'U1_NEG', '#2563eb', 65],
+        ['U2_POS', 'F1', '#d97706', 45],
+        ['U2_NEG', 'F2', '#1e293b', 50],
+        ['U3_POS', 'G', '#dc2626', 48],
+        ['G', 'V_POS', '#dc2626', 18],
+        ['G', 'A2_POS', '#dc2626', -36],
+        ['U3_NEG', 'K', '#2563eb', 52],
+        ['K', 'V_NEG', '#1e293b', 18]
+      ];
+      if (state.mode === '10') list.push(['A_ANODE', 'A2_NEG', '#1e293b', 20]);
+      list.forEach(([a, b, c, d]) => state.wires.push({ id: state.nextId++, from: a, to: b, color: c, droop: d }));
+      beep('ok'); renderWires(); evaluate(true);
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (state.wires.length) { state.wires.pop(); beep('unplug'); renderWires(); evaluate(false); }
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      state.wires = []; state.pendingTerm = null; state.hintTerms = [];
+      beep('unplug'); renderTerminals(); renderPreview(); renderWires(); evaluate(false);
+    });
+    document.getElementById('opacityBtn').addEventListener('click', () => {
+      const lv = [1.0, 0.55, 0.25];
+      state.wireOpacity = lv[(lv.indexOf(state.wireOpacity) + 1) % lv.length];
+      document.getElementById('opacityLbl').textContent = Math.round(state.wireOpacity * 100) + '%';
+      renderWires();
+    });
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+    });
+
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.selectedColor = btn.dataset.color;
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['schematic', 'orbit', 'measure'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+        if (btn.dataset.tab === 'measure') drawChart();
+      });
+    });
+
+    document.querySelectorAll('.schematic-branch').forEach(br => {
+      br.addEventListener('click', () => {
+        state.hintTerms = br.dataset.terms.split(',');
+        renderTerminals();
+        setStatus('info', `Đang đánh dấu giắc <b>${state.hintTerms.join('</b> và <b>')}</b> trên mặt máy.`);
+      });
+    });
+
+    renderTerminals();
+    renderWires();
+    syncSwitches();
+    evaluate(false);
+    drawChart();
+    loop();
+  })();
+  </script>
+</body>
+</html>

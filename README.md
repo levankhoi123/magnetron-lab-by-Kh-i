@@ -1,1 +1,1 @@
-# magnetron-lab-by-Khởi
+# magnetron-lab-by-Kh-i
